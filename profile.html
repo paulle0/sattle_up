@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Edit Profile – Sattle Up</title>
+  <title>Profile – Sattle Up</title>
   <link rel="icon" type="image/svg+xml" href="resources/images/napttr_logo.svg">
   <link rel="stylesheet" href="styles/main.css">
   <script src="vendor/nostr-tools/nostr.bundle.js"></script>
@@ -21,30 +21,48 @@
 
   <main class="content">
     <section class="card" aria-labelledby="profile-title">
-      <h2 id="profile-title">Edit Profile</h2>
+      <h2 id="profile-title">Profile</h2>
 
       <p id="login-required" class="hint" hidden>
-        Please <a href="login.html">log in</a> first to edit your profile.
+        Please <a href="login.html">log in</a> first to see your profile.
       </p>
 
-      <form id="profile-form" class="form">
+      <!-- View mode -->
+      <div id="profile-view" class="form" hidden>
+        <dl class="profile-view">
+          <dt>Name</dt>
+          <dd data-field="name"></dd>
+          <dt>About</dt>
+          <dd data-field="about"></dd>
+          <dt>Lightning Address</dt>
+          <dd data-field="lud16"></dd>
+        </dl>
+        <div class="form-actions">
+          <button id="edit-button" type="button" class="button">Edit</button>
+          <a href="index.html" class="link">Back to start page</a>
+        </div>
+      </div>
+
+      <!-- Edit mode -->
+      <form id="profile-form" class="form" hidden>
         <label class="field">Name
-          <input id="name-input" name="name" type="text" autocomplete="nickname">
+          <input name="name" type="text" autocomplete="nickname">
         </label>
         <label class="field">About
-          <textarea id="about-input" name="about" rows="4"></textarea>
+          <textarea name="about" rows="4"></textarea>
         </label>
         <label class="field">Lightning Address
-          <input id="lud16-input" name="lud16" type="text" placeholder="name@example.com"
+          <input name="lud16" type="text" placeholder="name@example.com"
                  pattern="[^@\s]+@[^@\s]+\.[^@\s]+" title="Format: name@example.com"
                  autocomplete="off" spellcheck="false">
         </label>
         <div class="form-actions">
           <button type="submit" class="button">Save</button>
-          <a href="index.html" class="link">Back to start page</a>
+          <button id="cancel-button" type="button" class="button button-secondary">Cancel</button>
         </div>
-        <p id="profile-message" class="message" role="status"></p>
       </form>
+
+      <p id="profile-message" class="message" role="status"></p>
     </section>
   </main>
 </body>
