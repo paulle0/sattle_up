@@ -1,5 +1,7 @@
-// Edit Profile page: stores the profile as a signed nostr kind 0 event (NIP-01) in localStorage.
+// Profile page: shows the profile and lets the user edit it.
+// The profile is stored as a signed nostr kind 0 event (NIP-01) in localStorage.
 const PROFILE_STORAGE_PREFIX = "sattleup.kind0.";
+const PROFILE_FIELDS = ["name", "about", "lud16"]; // lud16 = lightning address (NIP-57)
 
 // Returns the saved kind 0 event for a pubkey, or null if none / invalid.
 function loadProfileEvent(pubkey) {
@@ -15,34 +17,48 @@ function loadProfileEvent(pubkey) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  const view = document.getElementById("profile-view");
   const form = document.getElementById("profile-form");
   const message = document.getElementById("profile-message");
-  const fields = {
-    name: document.getElementById("name-input"),
-    about: document.getElementById("about-input"),
-    lud16: document.getElementById("lud16-input"),
-  };
 
   const secretKey = getSavedSecretKey();
   if (!secretKey) {
-    form.hidden = true;
     document.getElementById("login-required").hidden = false;
     return;
   }
   const pubkey = NostrTools.getPublicKey(secretKey);
 
-  // Fill the fields from an existing kind 0 event.
   let existing = loadProfileEvent(pubkey);
   let metadata = existing ? JSON.parse(existing.content) : {};
-  for (const key in fields) fields[key].value = metadata[key] || "";
+
+  function showView() {
+    for (const key of PROFILE_FIELDS) {
+      const dd = view.querySelector(`[data-field="${key}"]`);
+      dd.textContent = metadata[key] || "—";
+      dd.classList.toggle("empty", !metadata[key]);
+    }
+    form.hidden = true;
+    view.hidden = false;
+  }
+
+  function showForm() {
+    for (const key of PROFILE_FIELDS) form.elements[key].value = metadata[key] || "";
+    message.textContent = "";
+    view.hidden = true;
+    form.hidden = false;
+    form.elements.name.focus();
+  }
+
+  document.getElementById("edit-button").addEventListener("click", showForm);
+  document.getElementById("cancel-button").addEventListener("click", showView);
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
 
     // Keep any other metadata fields (e.g. picture) and update ours.
     const content = { ...metadata };
-    for (const key in fields) {
-      const value = fields[key].value.trim();
+    for (const key of PROFILE_FIELDS) {
+      const value = form.elements[key].value.trim();
       if (value) content[key] = value;
       else delete content[key];
     }
@@ -59,14 +75,14 @@ document.addEventListener("DOMContentLoaded", () => {
       localStorage.setItem(PROFILE_STORAGE_PREFIX + pubkey, JSON.stringify(signed));
       existing = signed;
       metadata = content;
-      showMessage("Saved.", false);
+      showView();
+      message.textContent = "Saved.";
+      message.classList.remove("error");
     } catch (e) {
-      showMessage("Could not save the profile.", true);
+      message.textContent = "Could not save the profile.";
+      message.classList.add("error");
     }
   });
 
-  function showMessage(text, isError) {
-    message.textContent = text;
-    message.classList.toggle("error", isError);
-  }
+  showView();
 });
