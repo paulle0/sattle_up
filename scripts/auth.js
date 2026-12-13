@@ -9,12 +9,27 @@ function getSavedNsec() {
   }
 }
 
-// Returns the npub for a valid nsec, otherwise throws.
-function nsecToNpub(nsec) {
+// Returns the secret key (Uint8Array) for a valid nsec, otherwise throws.
+function nsecToSecretKey(nsec) {
   const decoded = NostrTools.nip19.decode(nsec.trim());
   if (decoded.type !== "nsec") throw new Error("Not an nsec");
-  const pubkeyHex = NostrTools.getPublicKey(decoded.data);
-  return NostrTools.nip19.npubEncode(pubkeyHex);
+  return decoded.data;
+}
+
+// Returns the npub for a valid nsec, otherwise throws.
+function nsecToNpub(nsec) {
+  return NostrTools.nip19.npubEncode(NostrTools.getPublicKey(nsecToSecretKey(nsec)));
+}
+
+// Secret key of the logged-in user, or null if no valid nsec is saved.
+function getSavedSecretKey() {
+  const nsec = getSavedNsec();
+  if (!nsec) return null;
+  try {
+    return nsecToSecretKey(nsec);
+  } catch (e) {
+    return null;
+  }
 }
 
 function shortenNpub(npub) {
