@@ -6,8 +6,35 @@ document.addEventListener("DOMContentLoaded", () => {
   const showToggle = document.getElementById("show-nsec");
   const message = document.getElementById("login-message");
 
+  const npubField = document.getElementById("npub-field");
+  const npubOutput = document.getElementById("npub-output");
+
   input.value = getSavedNsec() || "";
   nrvInput.value = getSavedNrv() || "";
+  showNpub();
+
+  // Shows the full npub of the saved nsec, so it can be copied.
+  function showNpub() {
+    let npub = "";
+    try {
+      npub = nsecToNpub(getSavedNsec() || "");
+    } catch (e) {
+      // No valid nsec saved.
+    }
+    npubOutput.value = npub;
+    npubField.hidden = !npub;
+  }
+
+  npubOutput.addEventListener("focus", () => npubOutput.select());
+  document.getElementById("copy-npub").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(npubOutput.value);
+      showMessage("npub copied.", false);
+    } catch (e) {
+      npubOutput.select(); // fallback: user copies with Ctrl+C
+      showMessage("Press Ctrl+C (Cmd+C) to copy the selected npub.", false);
+    }
+  });
 
   showToggle.addEventListener("change", () => {
     input.type = showToggle.checked ? "text" : "password";
@@ -36,6 +63,7 @@ document.addEventListener("DOMContentLoaded", () => {
     else localStorage.removeItem(NRV_STORAGE_KEY);
     showMessage("Saved.", false);
     renderNpubLabel();
+    showNpub();
   });
 
   function showMessage(text, isError) {
