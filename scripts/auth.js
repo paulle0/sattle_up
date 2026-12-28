@@ -1,9 +1,18 @@
 // Shared login helpers. Requires vendor/nostr-tools/nostr.bundle.js (global `NostrTools`).
 const NSEC_STORAGE_KEY = "sattleup.nsec";
+const NRV_STORAGE_KEY = "sattleup.nrv"; // hidden (home) relay address, nrv1...
 
 function getSavedNsec() {
   try {
     return localStorage.getItem(NSEC_STORAGE_KEY);
+  } catch (e) {
+    return null;
+  }
+}
+
+function getSavedNrv() {
+  try {
+    return localStorage.getItem(NRV_STORAGE_KEY);
   } catch (e) {
     return null;
   }

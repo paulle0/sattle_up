@@ -115,13 +115,32 @@ body {
   color: var(--muted);
 }
 
-/* Hide the empty-state text as soon as a group is listed */
-.group-list:not(:empty) + .empty-state {
+.group-list:empty {
   display: none;
 }
 
-.group-list:empty {
-  display: none;
+.group-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.group-meta {
+  margin-top: 0.25rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.card-header h2 {
+  margin: 0;
 }
 
 /* Logged-in npub label in the header */
@@ -166,7 +185,7 @@ body {
   font: inherit;
 }
 
-.form .mono {
+.form input.mono {
   font-family: ui-monospace, Menlo, Consolas, monospace;
 }
 
