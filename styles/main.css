@@ -251,6 +251,17 @@ body {
   color: #fff;
 }
 
+.copy-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.copy-row input {
+  flex: 1;
+  min-width: 0;
+  background: var(--bg);
+}
+
 .show-toggle {
   font-size: 0.9rem;
   color: var(--muted);

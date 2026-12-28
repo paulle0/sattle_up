@@ -31,6 +31,13 @@
         <input id="nsec-input" name="nsec" class="mono" type="password" placeholder="nsec1..." aria-label="nsec"
                autocomplete="current-password" spellcheck="false" required>
         <label class="show-toggle"><input id="show-nsec" type="checkbox"> Show nsec</label>
+        <div id="npub-field" class="field" hidden>
+          <label for="npub-output">Your npub</label>
+          <div class="copy-row">
+            <input id="npub-output" class="mono" type="text" readonly>
+            <button id="copy-npub" type="button" class="button button-secondary">Copy</button>
+          </div>
+        </div>
         <label class="field">Hidden relay (optional)
           <span class="hint">The address of your home relay, starting with "nrv1".</span>
           <input id="nrv-input" name="nrv" class="mono" type="text" placeholder="nrv1..."
