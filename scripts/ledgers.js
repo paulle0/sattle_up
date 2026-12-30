@@ -64,3 +64,67 @@ async function addLedgerToSet(secretKey, address, relayHint) {
   if (nrv) await hiddenRelayPublishEvents(nrv, secretKey, [event]);
   return event;
 }
+
+// Builds and signs a new accounting ledger (kind 37701, see the accounting NIP
+// https://github.com/paulle0/le_accounting_nip) for a Sattle Up group.
+// `members` are hex pubkeys (the creator should be included); `relay` is the
+// ledger's hidden relay (nrv1...).
+function createLedgerEvent(secretKey, { name, description, unit, relay, members }) {
+  const id = (prefix, i) => prefix + String(i + 1).padStart(3, "0");
+  const memberObject = (pubkey, i, prefix) => ({
+    id: id(prefix, i),
+    name: NostrTools.nip19.npubEncode(pubkey),
+    description: "",
+    parent_id: [],
+  });
+
+  const content = {
+    name,
+    description,
+    acc_units: [unit],
+    acc_accounts: [
+      { id: "sattle_up_acc_001", name: "Balances of members", description: "", parent_id: [] },
+    ],
+    acc_mvt_types: [
+      { id: "sattle_up_mvt_001", name: "Expense", description: "", parent_id: [] },
+    ],
+    acc_partners: members.map((pk, i) => memberObject(pk, i, "sattle_up_part_")),
+    acc_accountants: members.map((pk, i) => ({
+      ...memberObject(pk, i, "sattle_up_accts_"),
+      pubkey: [pk],
+    })),
+  };
+
+  return NostrTools.finalizeEvent({
+    kind: 37701,
+    created_at: Math.floor(Date.now() / 1000),
+    tags: [
+      ["d", name],
+      ["L", "leaccountingnip"],
+      ["l", "ledger", "leaccountingnip"],
+      ["r", relay],
+      ...members.map((pk) => ["p", pk]),
+    ],
+    content: JSON.stringify(content),
+  }, secretKey);
+}
+
+// "37701:<author pubkey>:<d-tag>" address of a ledger event.
+function ledgerAddress(event) {
+  return `37701:${event.pubkey}:${event.tags.find((t) => t[0] === "d")[1]}`;
+}
+
+// Requests a ledger (kind 37701) by author + d-tag from a hidden relay.
+// Returns the newest valid version, or null if the relay has none.
+async function fetchLedger(secretKey, nrv, author, identifier) {
+  const events = (await hiddenRelayRequestEvents(nrv, secretKey, [
+    { kinds: [37701], authors: [author], "#d": [identifier] },
+  ])).filter((e) => e.kind === 37701 && e.pubkey === author &&
+    e.tags.some((t) => t[0] === "d" && t[1] === identifier));
+  return newestEvent(events);
+}
+
+// Whether a pubkey is a member (p-tag) of a ledger.
+function isLedgerMember(ledger, pubkey) {
+  return ledger.tags.some((t) => t[0] === "p" && t[1] === pubkey);
+}

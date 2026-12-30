@@ -24,11 +24,32 @@ document.addEventListener("DOMContentLoaded", () => {
       } catch (e) {
         meta.textContent = "by unknown";
       }
-      li.append(name, meta);
+      const copy = document.createElement("button");
+      copy.type = "button";
+      copy.className = "button button-secondary button-small";
+      copy.textContent = "Copy naddr";
+      copy.addEventListener("click", () => copyNaddr(ledger));
+      li.append(name, meta, copy);
       return li;
     }));
     emptyState.textContent = "You are not part of any group yet.";
     emptyState.hidden = list.children.length > 0;
+  }
+
+  // Copies the group's naddr1... (with its relay hint), so others can join it.
+  async function copyNaddr(ledger) {
+    const naddr = NostrTools.nip19.naddrEncode({
+      kind: 37701,
+      pubkey: ledger.author,
+      identifier: ledger.identifier,
+      relays: ledger.relayHint ? [ledger.relayHint] : [],
+    });
+    try {
+      await navigator.clipboard.writeText(naddr);
+      showMessage(`Group address of "${ledger.identifier}" copied.`);
+    } catch (e) {
+      window.prompt("Copy the group address:", naddr); // fallback if the clipboard is blocked
+    }
   }
 
   function showMessage(text, isError = false) {
