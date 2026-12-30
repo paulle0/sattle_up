@@ -185,7 +185,8 @@ body {
   font: inherit;
 }
 
-.form input.mono {
+.form input.mono,
+.form textarea.mono {
   font-family: ui-monospace, Menlo, Consolas, monospace;
 }
 

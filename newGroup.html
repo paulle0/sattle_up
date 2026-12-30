@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create new Group – Sattle Up</title>
+  <link rel="icon" type="image/svg+xml" href="resources/images/napttr_logo.svg">
+  <link rel="stylesheet" href="styles/main.css">
+  <script src="vendor/nostr-tools/nostr.bundle.js"></script>
+  <script src="scripts/auth.js"></script>
+  <script src="scripts/event-store.js"></script>
+  <script src="scripts/hidden-relay.js"></script>
+  <script src="scripts/ledgers.js"></script>
+  <script src="scripts/new-group.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <img class="brand-logo" src="resources/images/napttr_logo.svg" alt="Sattle Up logo">
+      <span class="brand-name">Sattle Up</span>
+    </a>
+    <span id="npub-label" class="npub-label">Logged in: No npub logged in</span>
+  </header>
+
+  <main class="content">
+    <section class="card" aria-labelledby="new-group-title">
+      <h2 id="new-group-title">Create new Group</h2>
+
+      <p id="login-required" class="hint" hidden>
+        Please <a href="login.html">log in</a> first to create a group.
+      </p>
+
+      <form id="new-group-form" class="form" hidden>
+        <label class="field">Name
+          <input name="name" type="text" required>
+        </label>
+        <label class="field">Description (optional)
+          <textarea name="description" rows="3"></textarea>
+        </label>
+        <label class="field">Hidden relay of the group
+          <span class="hint">Where the group's ledger is stored, starting with "nrv1".</span>
+          <input name="relay" class="mono" type="text" placeholder="nrv1..." required
+                 autocomplete="off" spellcheck="false">
+        </label>
+        <label class="field">Accounting unit
+          <span class="hint">E.g. EUR, USD or BTC.</span>
+          <input name="unit" type="text" required autocomplete="off">
+        </label>
+        <label class="field">Members
+          <span class="hint">One npub per line. You are added automatically.</span>
+          <textarea name="members" class="mono" rows="4" placeholder="npub1..."
+                    spellcheck="false"></textarea>
+        </label>
+        <div class="form-actions">
+          <button type="submit" class="button">Create</button>
+          <a href="index.html" class="link">Back to start page</a>
+        </div>
+      </form>
+
+      <p id="new-group-message" class="message" role="status"></p>
+    </section>
+  </main>
+</body>
+</html>
