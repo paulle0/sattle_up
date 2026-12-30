@@ -87,6 +87,7 @@ function createLedgerEvent(secretKey, { name, description, unit, relay, members 
     ],
     acc_mvt_types: [
       { id: "sattle_up_mvt_001", name: "Expense", description: "", parent_id: [] },
+      { id: "sattle_up_mvt_002", name: "Settlement", description: "", parent_id: [] },
     ],
     acc_partners: members.map((pk, i) => memberObject(pk, i, "sattle_up_part_")),
     acc_accountants: members.map((pk, i) => ({
