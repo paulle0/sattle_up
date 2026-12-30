@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Join Group – Sattle Up</title>
+  <link rel="icon" type="image/svg+xml" href="resources/images/napttr_logo.svg">
+  <link rel="stylesheet" href="styles/main.css">
+  <script src="vendor/nostr-tools/nostr.bundle.js"></script>
+  <script src="scripts/auth.js"></script>
+  <script src="scripts/event-store.js"></script>
+  <script src="scripts/hidden-relay.js"></script>
+  <script src="scripts/ledgers.js"></script>
+  <script src="scripts/join-group.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <img class="brand-logo" src="resources/images/napttr_logo.svg" alt="Sattle Up logo">
+      <span class="brand-name">Sattle Up</span>
+    </a>
+    <span id="npub-label" class="npub-label">Logged in: No npub logged in</span>
+  </header>
+
+  <main class="content">
+    <section class="card" aria-labelledby="join-group-title">
+      <h2 id="join-group-title">Join Group</h2>
+
+      <p id="login-required" class="hint" hidden>
+        Please <a href="login.html">log in</a> first to join a group.
+      </p>
+
+      <form id="join-group-form" class="form" hidden>
+        <label class="field">Group address
+          <span class="hint">The group's naddr1... address. It must contain the group's hidden relay (nrv1...) as relay hint.</span>
+          <textarea name="naddr" class="mono" rows="5" placeholder="naddr1..." required
+                    spellcheck="false"></textarea>
+        </label>
+        <div class="form-actions">
+          <button type="submit" class="button">Join</button>
+          <a href="index.html" class="link">Back to start page</a>
+        </div>
+      </form>
+
+      <p id="join-group-message" class="message" role="status"></p>
+    </section>
+  </main>
+</body>
+</html>

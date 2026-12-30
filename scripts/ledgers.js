@@ -113,3 +113,18 @@ function createLedgerEvent(secretKey, { name, description, unit, relay, members 
 function ledgerAddress(event) {
   return `37701:${event.pubkey}:${event.tags.find((t) => t[0] === "d")[1]}`;
 }
+
+// Requests a ledger (kind 37701) by author + d-tag from a hidden relay.
+// Returns the newest valid version, or null if the relay has none.
+async function fetchLedger(secretKey, nrv, author, identifier) {
+  const events = (await hiddenRelayRequestEvents(nrv, secretKey, [
+    { kinds: [37701], authors: [author], "#d": [identifier] },
+  ])).filter((e) => e.kind === 37701 && e.pubkey === author &&
+    e.tags.some((t) => t[0] === "d" && t[1] === identifier));
+  return newestEvent(events);
+}
+
+// Whether a pubkey is a member (p-tag) of a ledger.
+function isLedgerMember(ledger, pubkey) {
+  return ledger.tags.some((t) => t[0] === "p" && t[1] === pubkey);
+}
