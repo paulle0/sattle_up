@@ -131,6 +131,15 @@ body {
   font-family: ui-monospace, Menlo, Consolas, monospace;
 }
 
+.group-list .button-small {
+  margin-top: 0.75rem;
+}
+
+.button.button-small {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.85rem;
+}
+
 .card-header {
   display: flex;
   align-items: center;
